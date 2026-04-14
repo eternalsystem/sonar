@@ -1,0 +1,46 @@
+services:
+
+  sonar-api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    image: sonar-api:latest
+    container_name: sonar-api
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3007:3005"
+    environment:
+      PORT: "3005"
+      UPLOAD_DIR: "/data/uploads"
+      PYTHON_BIN: "python3"
+    volumes:
+      - sonar-uploads:/data/uploads
+    networks:
+      - sonar-net
+
+  sonar-frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+      args:
+        NUXT_PUBLIC_API_URL: https://sonar.eternalsystem.dev/api
+    image: sonar-frontend:latest
+    container_name: sonar-frontend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3008:3004"
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "3004"
+      NODE_ENV: "production"
+    networks:
+      - sonar-net
+    depends_on:
+      - sonar-api
+
+networks:
+  sonar-net:
+    driver: bridge
+
+volumes:
+  sonar-uploads:

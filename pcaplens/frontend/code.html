@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SONAR // PCAP_ANALYZER</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&amp;family=Inter:wght@300;400&amp;family=Space+Grotesk:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-error-container": "#ffdad6",
+                        "on-secondary-fixed": "#191c1f",
+                        "on-primary-fixed": "#001c3a",
+                        "on-primary-container": "#003464",
+                        "on-tertiary-fixed": "#410006",
+                        "primary": "#a5c8ff",
+                        "on-error": "#690005",
+                        "surface-dim": "#121416",
+                        "on-background": "#e2e2e5",
+                        "on-secondary-container": "#babcc0",
+                        "error-container": "#93000a",
+                        "surface-variant": "#333537",
+                        "primary-container": "#4e9eff",
+                        "secondary-container": "#494c4f",
+                        "on-primary-fixed-variant": "#004785",
+                        "on-secondary": "#2e3134",
+                        "tertiary": "#ffb3b0",
+                        "surface-container-low": "#1a1c1e",
+                        "secondary": "#c5c6ca",
+                        "inverse-primary": "#005fae",
+                        "primary-fixed": "#d4e3ff",
+                        "surface-container-lowest": "#0c0e10",
+                        "on-primary": "#00315e",
+                        "surface": "#121416",
+                        "surface-container": "#1e2022",
+                        "on-tertiary": "#68000f",
+                        "background": "#121416",
+                        "tertiary-fixed": "#ffdad8",
+                        "inverse-on-surface": "#2f3133",
+                        "inverse-surface": "#e2e2e5",
+                        "tertiary-fixed-dim": "#ffb3b0",
+                        "on-tertiary-fixed-variant": "#8c1520",
+                        "on-surface": "#e2e2e5",
+                        "surface-tint": "#a5c8ff",
+                        "on-surface-variant": "#c1c7d4",
+                        "secondary-fixed": "#e1e2e6",
+                        "on-secondary-fixed-variant": "#44474a",
+                        "surface-container-highest": "#333537",
+                        "secondary-fixed-dim": "#c5c6ca",
+                        "outline": "#8b919e",
+                        "outline-variant": "#414752",
+                        "error": "#ffb4ab",
+                        "on-tertiary-container": "#6f0011",
+                        "primary-fixed-dim": "#a5c8ff",
+                        "surface-container-high": "#282a2c",
+                        "surface-bright": "#37393b",
+                        "tertiary-container": "#ff6d6d"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0px",
+                        "lg": "0px",
+                        "xl": "0px",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["JetBrains Mono"],
+                        "body": ["Inter"],
+                        "label": ["JetBrains Mono"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>body {
+    background-image: linear-gradient(rgba(65, 71, 82, 0.35) 1px, transparent 1px), linear-gradient(90deg, rgba(65, 71, 82, 0.35) 1px, transparent 1px);
+    background-size: 24px 24px;
+    background-color: #121416;
+    font-family: "Inter", sans-serif
+    }
+.noise-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url(https://lh3.googleusercontent.com/aida-public/AB6AXuBsGg7O5Iqxa_kE0S91POFPOIkTbCq3QFb7GhTn9211ApDzNgvtvgOSJekaH3FrXHzl6etwYOe3Dg4YsNV2dDu5W5-UPQ90Jt_TrsbK5dQpdRC-Mkx4GjYdogY6rLI54zWLA0yRXqUEO4YTlDhnyVLhBs9Pa0U_Aitq_sG0rtpCvdKmz5KPVUe312BjAsndM_xwulFaO8zzf_VFhMGKMrxixUHFBwnWL4ok70eYd8BBVejc0_CYhN0JMLnweadsfHSi7EfQbOQtlTnu);
+    z-index: 50
+    }
+.mono {
+    font-family: "JetBrains Mono", monospace
+    }
+.blueprint-radial {
+    background: radial-gradient(circle at center, rgba(78, 158, 255, 0.1) 0%, transparent 70%)
+    }
+.radar-line {
+    width: 50%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #4e9eff);
+    transform-origin: left center;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    animation: rotate 4s linear infinite
+    }
+@keyframes rotate {
+    from {
+        transform: rotate(0deg);
+        } to {
+        transform: rotate(360deg);
+        }
+    }</style>
+</head>
+<body class="text-on-background min-h-screen flex flex-col">
+<div class="noise-overlay"></div>
+<!-- TopNavBar -->
+<nav class="bg-[#121416] border-b border-[#414752] w-full top-0 z-50 flex justify-between items-center w-full px-6 py-3 h-14 sticky">
+<div class="text-lg font-normal tracking-tighter text-[#4e9eff] mono">
+            SONAR // PCAP_ANALYZER
+        </div>
+<div class="hidden md:flex gap-8 items-center font-['JetBrains_Mono'] uppercase tracking-wider text-xs">
+<a class="text-[#4e9eff] border-b-2 border-[#4e9eff] pb-1" href="#">01_DASHBOARD</a>
+<a class="text-[#8b919e] hover:text-[#4e9eff] transition-colors duration-150" href="#">02_TRAFFIC_MAP</a>
+<a class="text-[#8b919e] hover:text-[#4e9eff] transition-colors duration-150" href="#">03_THREAT_LOGS</a>
+<a class="text-[#8b919e] hover:text-[#4e9eff] transition-colors duration-150" href="#">04_API_DOCS</a>
+</div>
+<div class="flex items-center gap-4">
+<button class="bg-[#4e9eff] text-[#121416] px-4 py-1.5 mono font-bold text-[10px] uppercase hover:bg-primary-fixed transition-colors">
+                INIT_UPLOAD
+            </button>
+</div>
+</nav>
+<main class="flex-grow">
+<!-- Section 1: Hero -->
+<section class="relative h-[calc(100vh-3.5rem)] flex items-center justify-center overflow-hidden border-b border-outline-variant">
+<div class="absolute inset-0 z-0 blueprint-radial flex items-center justify-center opacity-20">
+<div class="relative w-[600px] h-[600px] border border-outline-variant rounded-full">
+<div class="absolute inset-0 border border-outline-variant rounded-full scale-75"></div>
+<div class="absolute inset-0 border border-outline-variant rounded-full scale-50"></div>
+<div class="radar-line"></div>
+<!-- Blueprint annotations -->
+<div class="absolute top-10 left-10 mono text-[8px] text-outline">SRCE_ADDR: 192.168.1.1</div>
+<div class="absolute bottom-20 right-10 mono text-[8px] text-outline">DEST_PORT: 443 [TLS]</div>
+<div class="absolute top-1/2 left-20 mono text-[8px] text-primary">TCP_STREAM_ACTIVE</div>
+</div>
+</div>
+<div class="relative z-10 text-center px-4 max-w-4xl">
+<div class="inline-block border border-primary px-3 py-1 mb-6">
+<span class="mono text-[10px] tracking-widest text-primary">PCAP · PCAPNG · NETWORK FORENSICS</span>
+</div>
+<h1 class="text-7xl md:text-9xl font-bold mono tracking-tighter mb-4 text-on-surface">
+                    SONAR
+                </h1>
+<p class="text-lg md:text-xl font-light text-outline max-w-2xl mx-auto mb-10">
+                    High-precision local packet analysis. Deconstruct network traffic within your browser environment with zero data exfiltration.
+                </p>
+<div class="flex flex-col md:flex-row gap-4 justify-center items-center">
+<button class="w-full md:w-auto px-10 py-4 border border-primary text-primary mono text-sm hover:bg-primary hover:text-surface transition-all">
+                        LAUNCH_ANALYZER_01
+                    </button>
+<button class="w-full md:w-auto px-10 py-4 border border-outline text-on-surface mono text-sm hover:bg-surface-container-high transition-all">
+                        DOCUMENTATION.md
+                    </button>
+</div>
+</div>
+<!-- Technical Grid metadata -->
+<div class="absolute bottom-6 left-6 mono text-[10px] text-outline-variant">
+                COORD: 37.7749° N, 122.4194° W<br/>
+                REF_ID: SONAR_V_0.1.0_BETA
+            </div>
+<div class="absolute bottom-6 right-6 mono text-[10px] text-outline-variant text-right">
+                STATUS: SYSTEM_READY<br/>
+                AUTH: LEVEL_4_GUEST
+            </div>
+</section>
+<!-- Section 2: Process -->
+<section class="py-24 px-6 border-b border-outline-variant">
+<div class="max-w-6xl mx-auto">
+<div class="mb-16">
+<h2 class="mono text-xs text-primary mb-2">01 // PROCESS_FLOW</h2>
+<h3 class="text-3xl font-light">SYSTEM_EXECUTION_STAGES</h3>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-12 relative">
+<!-- Connector lines (Desktop) -->
+<div class="hidden md:block absolute top-1/2 left-0 w-full h-[1px] border-t border-dashed border-outline-variant z-0"></div>
+<!-- Step 1 -->
+<div class="relative bg-white/5 border border-outline-variant p-8 z-10 hover:border-primary transition-colors group">
+<span class="absolute top-4 right-6 text-6xl font-bold text-white/5 mono pointer-events-none">01</span>
+<div class="mb-6 text-primary">
+<span class="material-symbols-outlined text-4xl">upload_file</span>
+</div>
+<h4 class="mono text-sm font-bold mb-4">INGEST_PCAP</h4>
+<p class="text-sm text-outline font-light leading-relaxed">
+                            Drag-and-drop raw packet captures. Support for 802.11, Ethernet, and encapsulated tunnels.
+                        </p>
+</div>
+<!-- Step 2 -->
+<div class="relative bg-white/5 border border-outline-variant p-8 z-10 hover:border-primary transition-colors group">
+<span class="absolute top-4 right-6 text-6xl font-bold text-white/5 mono pointer-events-none">02</span>
+<div class="mb-6 text-primary">
+<span class="material-symbols-outlined text-4xl">layers</span>
+</div>
+<h4 class="mono text-sm font-bold mb-4">DISSECT_LAYERS</h4>
+<p class="text-sm text-outline font-light leading-relaxed">
+                            Automated protocol identification from Layer 2 to Layer 7. Heuristic-based entropy analysis.
+                        </p>
+</div>
+<!-- Step 3 -->
+<div class="relative bg-white/5 border border-outline-variant p-8 z-10 hover:border-primary transition-colors group">
+<span class="absolute top-4 right-6 text-6xl font-bold text-white/5 mono pointer-events-none">03</span>
+<div class="mb-6 text-primary">
+<span class="material-symbols-outlined text-4xl">analytics</span>
+</div>
+<h4 class="mono text-sm font-bold mb-4">RECONSTRUCT_RESULTS</h4>
+<p class="text-sm text-outline font-light leading-relaxed">
+                            Interactive conversation graphs and full TCP stream reconstruction for forensic review.
+                        </p>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 3: Features (Bento) -->
+<section class="py-24 px-6 bg-surface-container-low/50">
+<div class="max-w-6xl mx-auto">
+<div class="mb-16 flex justify-between items-end">
+<div>
+<h2 class="mono text-xs text-primary mb-2">02 // CORE_CAPABILITIES</h2>
+<h3 class="text-3xl font-light">ANALYTICAL_MODULES</h3>
+</div>
+<div class="hidden md:block mono text-[10px] text-outline text-right">
+                        MODULES_LOADED: 04<br/>
+                        LIB_PCAP_VERSION: 1.10.4
+                    </div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<!-- Feature 1 -->
+<div class="bg-surface-container border border-outline-variant flex flex-col h-full">
+<div class="p-8 flex-grow">
+<span class="material-symbols-outlined text-primary mb-6">stethoscope</span>
+<h4 class="mono text-sm font-bold mb-3 uppercase">Real-time Entropy Viz</h4>
+<p class="text-sm text-outline font-light">Visualize data randomness in real-time to detect encrypted tunnels, malware beacons, and exfiltration attempts.</p>
+</div>
+<div class="bg-surface-container-high/30 p-4 border-t border-outline-variant/30">
+<div class="mono text-[8px] text-outline/40 overflow-hidden whitespace-nowrap opacity-50">
+                                0x4500 0x003c 0x1c46 0x4000 0x4006 0xb1e6 0xac10 0x0a63 0xac10 0x0a0c
+                            </div>
+</div>
+</div>
+<!-- Feature 2 -->
+<div class="bg-surface-container border border-outline-variant flex flex-col h-full">
+<div class="p-8 flex-grow">
+<span class="material-symbols-outlined text-primary mb-6">hub</span>
+<h4 class="mono text-sm font-bold mb-3 uppercase">Graph Reconstruction</h4>
+<p class="text-sm text-outline font-light">Interactive node-link diagrams representing network conversations. Instantly identify top-talkers and broadcast storms.</p>
+</div>
+<div class="bg-surface-container-high/30 p-4 border-t border-outline-variant/30">
+<div class="mono text-[8px] text-outline/40 overflow-hidden whitespace-nowrap opacity-50">
+                                NODE_01 -&gt; NODE_02 [SYN] [ACK] [PUSH] | SEQ: 382949120 | WIN: 64240
+                            </div>
+</div>
+</div>
+<!-- Feature 3 -->
+<div class="bg-surface-container border border-outline-variant flex flex-col h-full">
+<div class="p-8 flex-grow">
+<span class="material-symbols-outlined text-primary mb-6">sync_alt</span>
+<h4 class="mono text-sm font-bold mb-3 uppercase">TCP Stream Follow</h4>
+<p class="text-sm text-outline font-light">Reassemble packets into human-readable data. Support for HTTP/1.1, DNS, FTP, and raw payload inspection.</p>
+</div>
+<div class="bg-surface-container-high/30 p-4 border-t border-outline-variant/30">
+<div class="mono text-[8px] text-outline/40 overflow-hidden whitespace-nowrap opacity-50">
+                                GET /index.html HTTP/1.1 | Host: internal-srv.lan | User-Agent: SonarBot/0.1
+                            </div>
+</div>
+</div>
+<!-- Feature 4 -->
+<div class="bg-surface-container border border-outline-variant flex flex-col h-full">
+<div class="p-8 flex-grow">
+<span class="material-symbols-outlined text-primary mb-6">filter_alt</span>
+<h4 class="mono text-sm font-bold mb-3 uppercase">IOC Export Engine</h4>
+<p class="text-sm text-outline font-light">Export suspicious IP addresses, domain names, and file hashes directly to JSON or STIX 2.1 formats.</p>
+</div>
+<div class="bg-surface-container-high/30 p-4 border-t border-outline-variant/30">
+<div class="mono text-[8px] text-outline/40 overflow-hidden whitespace-nowrap opacity-50">
+                                EXPORT_TYPE: JSON | TIMESTAMP: 2025-01-24T14:32:01Z | IOC_COUNT: 42
+                            </div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 4: Drop Zone -->
+<section class="py-24 px-6 border-b border-outline-variant">
+<div class="max-w-6xl mx-auto">
+<div class="border-2 border-dashed border-outline-variant p-20 flex flex-col items-center justify-center text-center bg-surface-container-lowest hover:border-primary transition-all cursor-pointer group">
+<div class="w-20 h-20 bg-primary/10 flex items-center justify-center mb-8 border border-primary/20 group-hover:bg-primary/20 transition-all">
+<span class="material-symbols-outlined text-primary text-5xl">upload_2</span>
+</div>
+<h3 class="text-2xl mono mb-4">INGEST_DATA_STREAM</h3>
+<p class="text-outline font-light mb-12 max-w-md">
+                        Drop your .pcap, .pcapng, or .cap files here. Analysis occurs locally in memory. No data is uploaded to our servers.
+                    </p>
+<div class="flex flex-wrap justify-center gap-6">
+<div class="flex items-center gap-2 border border-outline-variant px-3 py-1.5 bg-surface-container-high">
+<div class="w-2 h-2 bg-green-500"></div>
+<span class="mono text-[10px] text-on-surface uppercase">PROCESSING_LOCAL</span>
+</div>
+<div class="flex items-center gap-2 border border-outline-variant px-3 py-1.5 bg-surface-container-high">
+<div class="w-2 h-2 bg-primary"></div>
+<span class="mono text-[10px] text-on-surface uppercase">NO_EXTERNAL_TRAFFIC</span>
+</div>
+<div class="flex items-center gap-2 border border-outline-variant px-3 py-1.5 bg-surface-container-high">
+<div class="w-2 h-2 bg-tertiary-container"></div>
+<span class="mono text-[10px] text-on-surface uppercase">MAX_FILE_SIZE: 512MB</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-[#121416] border-t border-[#414752] mt-auto font-['JetBrains_Mono'] text-[10px] uppercase tracking-widest flex justify-between items-center px-8 py-4 w-full bg-[url('https://www.transparenttextures.com/patterns/graphy.png')]">
+<div class="text-[#414752]">
+            © 2024 SONAR_FORENSICS // REF_ID: 0x882F
+        </div>
+<div class="flex gap-10">
+<a class="text-[#414752] hover:text-[#8b919e] hover:underline decoration-[#4e9eff] transition-opacity duration-300" href="#">PRIVACY_PROT</a>
+<a class="text-[#414752] hover:text-[#8b919e] hover:underline decoration-[#4e9eff] transition-opacity duration-300" href="#">EULA_V2</a>
+<a class="text-[#414752] hover:text-[#8b919e] hover:underline decoration-[#4e9eff] transition-opacity duration-300" href="#">GITHUB_REPO</a>
+</div>
+<div class="text-primary hidden md:block">
+            V0.1.0_STABLE
+        </div>
+</footer>
+<img class="hidden" data-alt="Dark technical background with circuitry lines and cyber security elements in blue and black tones, professional and high-tech" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDxkmYMpZLazrHi7O1dS2OQYzBuk6BxYDecHad4eJ2jvMGDNOOCMh84LvhWPIhNA1ENaHj79a7VC0f4F52AzHziQjQ7Y7lumIblHBtb70HZbrXRaEXYn93d9Qbsvf67TP12FRtLcn6A8Mt-NDNQJ6AFcdap4TfQI7VyFKr_yVGwW4U5XpCHZUUIfgYG3dXe7vO3xBZjGHk63UqqjfS6eX6hAyGCmJuyxmm9E9R3Mb7kFjb2FrpQ1IR8pfQtW3ldXRUthQFWh7zK6Z2N"/>
+</body></html>
